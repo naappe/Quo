@@ -1,4 +1,4 @@
-/* Quo v111 — final renderer for the approved warm-neutral / saffron mockup. */
+/* Quo v112 — final renderer for the approved warm-neutral / saffron mockup. */
 (function(){
   const EPS=.005;
   document.documentElement.classList.add('quo-v110');
@@ -22,6 +22,8 @@
   }[type]||(CFG[type]?.[plural?'plural':'label']||'Document'));
 
   const activeDocs=()=> (S.docs||[]).filter(d=>!d.deleted_at&&d.status!=='Cancelled'&&d.status!=='Superseded');
+  // Sort by displayed issue date, independently of last edit time.
+  const byIssueDate=(a,b)=>String(b.creation_date||'').localeCompare(String(a.creation_date||''))||String(b.created_at||'').localeCompare(String(a.created_at||''))||String(b.document_number||'').localeCompare(String(a.document_number||''));
   const totalOf=d=>{try{return Number(calc(d)?.total||0)}catch(_){return 0}};
   const balanceOf=d=>{try{return Number(calc(d)?.balance||0)}catch(_){return 0}};
   const currencyOf=d=>d?.currency||S.settings?.currency||'MVR';
@@ -72,7 +74,7 @@
   }
 
   function renderPayments(){
-    const rows=activeDocs().filter(d=>d.document_type==='receipt');
+    const rows=activeDocs().filter(d=>d.document_type==='receipt').sort(byIssueDate);
     if(!rows.length)return '<div class="mock-card"><div class="empty">No payments recorded yet.</div></div>';
     return `<div class="mock-card"><div class="table-wrap"><table class="mock-table"><thead><tr><th>Receipt</th><th>Invoice</th><th>Date</th><th class="r">Amount</th></tr></thead><tbody>${rows.map(d=>{
       const source=(S.docs||[]).find(x=>x.id===d.source_document_id);
@@ -114,6 +116,7 @@
     let rows=S.filter==='all'?activeDocs():activeDocs().filter(d=>d.document_type===S.filter);
     const q=String(S.search||'').trim().toLowerCase();
     if(q)rows=rows.filter(d=>[d.document_number,d.customer_name,d.customer_phone,d.customer_gst_number,d.status,labelFor(d.document_type,false)].some(v=>String(v||'').toLowerCase().includes(q)));
+    rows=rows.slice().sort(byIssueDate);
     const placeholder=S.filter==='all'?'Search customer or number…':`Search ${labelFor(S.filter,true).toLowerCase()}…`;
     return `<div class="mock-toolbar"><input class="mock-search" id="docSearch" value="${esc(S.search||'')}" placeholder="${esc(placeholder)}"><span class="mock-result-count">${rows.length.toLocaleString()} ${rows.length===1?'record':'records'}</span></div>${documentRows(rows)}`;
   };
