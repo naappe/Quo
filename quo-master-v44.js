@@ -96,7 +96,8 @@
     if(d.document_type==='receipt')menu?.querySelector('[data-duplicate]')?.remove();
 
     if(d.document_type==='quotation'){
-      menu?.querySelector('[data-convert="invoice"]')?.remove();
+      const invButton=menu?.querySelector('[data-convert="invoice"]');
+      if(invButton)invButton.textContent=linkedDoc(d,'invoice')?'Open Invoice':'Create Invoice';
       const piButton=menu?.querySelector('[data-convert="proforma"]');
       if(piButton&&linkedDoc(d,'proforma'))piButton.textContent='Open Proforma Invoice';
     }
